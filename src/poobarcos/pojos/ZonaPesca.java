@@ -1,7 +1,8 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.util.ArrayList;
 import java.util.List;
+import poobarcos.clases.Validar;
 
 public class ZonaPesca {
 

@@ -6,6 +6,22 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Scanner;
+import poobarcos.clases.GestorBarcos;
+import poobarcos.clases.GestorPuertos;
+import poobarcos.clases.GestorTransacciones;
+import poobarcos.clases.GestorZonasPesca;
+import poobarcos.clases.InicioSesion;
+import poobarcos.clases.Validar;
+import poobarcos.pojos.Atraco;
+import poobarcos.pojos.Barco;
+import poobarcos.pojos.BarcoCarga;
+import poobarcos.pojos.BarcoPasajeros;
+import poobarcos.pojos.BarcoPesquero;
+import poobarcos.pojos.EspeciePez;
+import poobarcos.pojos.Puerto;
+import poobarcos.pojos.TransaccionMercantil;
+import poobarcos.pojos.Usuario;
+import poobarcos.pojos.ZonaPesca;
 
 public class POOBarcos {
 
@@ -157,6 +173,7 @@ public class POOBarcos {
         Barco barco = gestorBarcos.consultarBarco(matricula);
         if (barco != null) {
             System.out.println("Barco encontrado: " + barco);
+            mostrarAtracosDeBarco(matricula);
         } else {
             System.out.println("No se encontro un barco con esa matricula.");
         }
@@ -164,13 +181,20 @@ public class POOBarcos {
 
     private static void modificarBarco() {
         Integer matricula = leerEnteroPositivo("Matricula del barco a modificar: ");
-        if (gestorBarcos.consultarBarco(matricula) == null) {
+        Barco existente = gestorBarcos.consultarBarco(matricula);
+        if (existente == null) {
             System.out.println("No existe un barco con esa matricula.");
             return;
         }
         Barco barcoModificado = capturarDatosBarco(matricula);
         if (barcoModificado == null) {
             return;
+        }
+        if (existente instanceof BarcoPesquero && barcoModificado instanceof BarcoPesquero) {
+            BarcoPesquero pesqueroExistente = (BarcoPesquero) existente;
+            BarcoPesquero pesqueroModificado = (BarcoPesquero) barcoModificado;
+            pesqueroModificado.setZonasPesca(pesqueroExistente.getZonasPesca());
+            pesqueroModificado.setEspecies(pesqueroExistente.getEspecies());
         }
         if (gestorBarcos.modificarBarco(barcoModificado)) {
             System.out.println("Barco modificado correctamente.");
@@ -242,6 +266,7 @@ public class POOBarcos {
             System.out.println("4.- Eliminar puerto");
             System.out.println("5.- Listar puertos");
             System.out.println("6.- Registrar atraco en puerto");
+            System.out.println("7.- Consultar atracos por barco");
             System.out.println("0.- Regresar");
             opcion = leerOpcion("Selecciona una opcion: ");
             switch (opcion) {
@@ -251,6 +276,7 @@ public class POOBarcos {
                 case 4 -> eliminarPuerto();
                 case 5 -> listarPuertos();
                 case 6 -> registrarAtraco();
+                case 7 -> consultarAtracosPorBarco();
                 case 0 -> {
                 }
                 default -> System.out.println("Opcion no valida.");
@@ -348,7 +374,33 @@ public class POOBarcos {
         if (puerto.getAtracos().size() > antes) {
             System.out.println("Atraco registrado: " + atraco);
         } else {
-            System.out.println("No se pudo registrar el atraco (capacidad del puerto llena).");
+            System.out.println("No se pudo registrar el atraco (capacidad simultanea del puerto llena).");
+        }
+    }
+
+    private static void consultarAtracosPorBarco() {
+        Integer matricula = leerEnteroPositivo("Matricula del barco a consultar: ");
+        Barco barco = gestorBarcos.consultarBarco(matricula);
+        if (barco == null) {
+            System.out.println("No se encontro un barco con esa matricula.");
+            return;
+        }
+        System.out.println("Atracos del barco " + barco.getNombre() + " (matricula " + matricula + "):");
+        mostrarAtracosDeBarco(matricula);
+    }
+
+    private static void mostrarAtracosDeBarco(Integer matricula) {
+        boolean encontro = false;
+        for (Puerto puerto : gestorPuertos.getPuertos()) {
+            List<Atraco> atracosBarco = puerto.buscarAtracosPorBarco(matricula);
+            for (Atraco atraco : atracosBarco) {
+                encontro = true;
+                System.out.println("  - Puerto: " + puerto.getNombre()
+                        + " (codigo " + puerto.getCodigo() + ") | " + atraco);
+            }
+        }
+        if (!encontro) {
+            System.out.println("  Sin atracos registrados.");
         }
     }
 
@@ -482,10 +534,21 @@ public class POOBarcos {
 
     private static void registrarTransaccion() {
         Integer clave = leerEnteroPositivo("Clave de la transaccion: ");
+        Integer codigoPuerto = leerEnteroPositivo("Codigo del puerto donde atraco el barco: ");
+        Puerto puerto = gestorPuertos.consultarPuerto(codigoPuerto);
+        if (puerto == null) {
+            System.out.println("No se encontro un puerto con ese codigo.");
+            return;
+        }
         Integer matriculaBarco = leerEnteroPositivo("Matricula del barco: ");
         Barco barco = gestorBarcos.consultarBarco(matriculaBarco);
         if (barco == null) {
             System.out.println("No se encontro un barco con esa matricula.");
+            return;
+        }
+        Atraco atraco = puerto.buscarUltimoAtracoPorBarco(matriculaBarco);
+        if (atraco == null) {
+            System.out.println("El barco no tiene ningun atraco registrado en ese puerto.");
             return;
         }
         System.out.println("Tipo de transaccion: 1.- Carga | 2.- Descarga");
@@ -497,7 +560,7 @@ public class POOBarcos {
         Boolean tipoTransaccion = tipoOpcion == 1;
         Double cantidad = leerDecimalPositivo("Cantidad: ");
         TransaccionMercantil transaccion = new TransaccionMercantil(
-                clave, LocalDateTime.now(), barco, tipoTransaccion, cantidad);
+                clave, LocalDateTime.now(), barco, puerto, atraco, tipoTransaccion, cantidad);
         if (!Boolean.TRUE.equals(transaccion.validarCapacidad())) {
             System.out.println("La cantidad excede o no coincide con la capacidad del barco.");
             return;

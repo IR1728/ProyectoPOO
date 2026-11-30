@@ -1,7 +1,8 @@
-package poobarcos;
+package poobarcos.clases;
 
 import java.util.ArrayList;
 import java.util.List;
+import poobarcos.pojos.TransaccionMercantil;
 
 public class GestorTransacciones {
 
@@ -20,6 +21,14 @@ public class GestorTransacciones {
                 || transaccion.getClave() == null
                 || !Validar.numeroPositivo(transaccion.getClave())
                 || !Validar.numeroEntero(transaccion.getClave())
+                || transaccion.getBarco() == null
+                || transaccion.getBarco().getMatricula() == null
+                || transaccion.getPuerto() == null
+                || transaccion.getPuerto().getAtracos() == null
+                || transaccion.getAtraco() == null
+                || transaccion.getAtraco().getBarco() == null
+                || !transaccion.getBarco().getMatricula().equals(transaccion.getAtraco().getBarco().getMatricula())
+                || !transaccion.getPuerto().getAtracos().contains(transaccion.getAtraco())
                 || !Boolean.TRUE.equals(transaccion.validarCapacidad())) {
             return false;
         }

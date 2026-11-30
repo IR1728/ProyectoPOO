@@ -1,7 +1,9 @@
-package poobarcos;
+package poobarcos.pojos;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import poobarcos.clases.Validar;
 
 public class Puerto {
 
@@ -101,12 +103,69 @@ public class Puerto {
         if (atraco == null) {
             return;
         }
+        if (atraco.getFechaHoraEntrada() != null
+                && atraco.getFechaHoraSalida() != null
+                && atraco.getFechaHoraSalida().isBefore(atraco.getFechaHoraEntrada())) {
+            return;
+        }
         if (this.atracos == null) {
             this.atracos = new ArrayList<>();
         }
-        if (this.capacidadBarcos == null || this.atracos.size() < this.capacidadBarcos) {
+        if (this.capacidadBarcos == null || contarAtracosSimultaneos(atraco) < this.capacidadBarcos) {
             this.atracos.add(atraco);
         }
+    }
+
+    public int contarAtracosSimultaneos(Atraco nuevo) {
+        int simultaneos = 0;
+        if (this.atracos == null || nuevo == null) {
+            return 0;
+        }
+        for (Atraco existente : this.atracos) {
+            if (seTraslapan(existente, nuevo)) {
+                simultaneos++;
+            }
+        }
+        return simultaneos;
+    }
+
+    private boolean seTraslapan(Atraco existente, Atraco nuevo) {
+        if (existente == null || nuevo == null) {
+            return false;
+        }
+        LocalDateTime e1 = existente.getFechaHoraEntrada();
+        LocalDateTime s1 = existente.getFechaHoraSalida();
+        LocalDateTime e2 = nuevo.getFechaHoraEntrada();
+        LocalDateTime s2 = nuevo.getFechaHoraSalida();
+        if (e1 == null || e2 == null) {
+            return true;
+        }
+        boolean finDespuesInicio1 = s1 == null || e2.isBefore(s1);
+        boolean finDespuesInicio2 = s2 == null || e1.isBefore(s2);
+        return finDespuesInicio1 && finDespuesInicio2;
+    }
+
+    public List<Atraco> buscarAtracosPorBarco(Integer matricula) {
+        List<Atraco> resultado = new ArrayList<>();
+        if (matricula == null || this.atracos == null) {
+            return resultado;
+        }
+        for (Atraco atraco : this.atracos) {
+            if (atraco != null
+                    && atraco.getBarco() != null
+                    && matricula.equals(atraco.getBarco().getMatricula())) {
+                resultado.add(atraco);
+            }
+        }
+        return resultado;
+    }
+
+    public Atraco buscarUltimoAtracoPorBarco(Integer matricula) {
+        List<Atraco> encontrados = buscarAtracosPorBarco(matricula);
+        if (encontrados.isEmpty()) {
+            return null;
+        }
+        return encontrados.get(encontrados.size() - 1);
     }
 
     @Override

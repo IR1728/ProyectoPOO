@@ -1,4 +1,4 @@
-package poobarcos;
+package poobarcos.clases;
 
 public class Validar {
 

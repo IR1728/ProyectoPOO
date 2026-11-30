@@ -1,4 +1,6 @@
-package poobarcos;
+package poobarcos.pojos;
+
+import poobarcos.clases.Validar;
 
 public class EspeciePez {
 
