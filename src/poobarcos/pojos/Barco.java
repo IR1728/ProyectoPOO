@@ -1,6 +1,7 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.util.Date;
+import poobarcos.clases.Validar;
 
 public class Barco {
 
@@ -75,6 +76,13 @@ public class Barco {
 
     public void setFechaBotadura(Date fechaBotadura) {
         this.fechaBotadura = fechaBotadura;
+    }
+
+    public boolean validarCapacidadTransaccion(Double cantidad) {
+        return cantidad != null
+                && Validar.numeroPositivo(cantidad)
+                && this.pesoTon != null
+                && cantidad <= this.pesoTon;
     }
 
     @Override

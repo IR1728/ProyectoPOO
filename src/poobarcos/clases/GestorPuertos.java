@@ -1,7 +1,8 @@
-package poobarcos;
+package poobarcos.clases;
 
 import java.util.ArrayList;
 import java.util.List;
+import poobarcos.pojos.Puerto;
 
 public class GestorPuertos {
 

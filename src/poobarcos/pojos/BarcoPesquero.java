@@ -1,8 +1,9 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import poobarcos.clases.Validar;
 
 public class BarcoPesquero extends Barco {
 
@@ -62,6 +63,14 @@ public class BarcoPesquero extends Barco {
         if (!this.zonasPesca.contains(zonaPesca)) {
             this.zonasPesca.add(zonaPesca);
         }
+    }
+
+    @Override
+    public boolean validarCapacidadTransaccion(Double cantidad) {
+        return cantidad != null
+                && Validar.numeroPositivo(cantidad)
+                && this.capacidadCargaTon != null
+                && cantidad <= this.capacidadCargaTon;
     }
 
     @Override

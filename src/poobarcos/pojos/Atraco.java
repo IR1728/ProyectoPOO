@@ -1,4 +1,4 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.time.LocalDateTime;
 

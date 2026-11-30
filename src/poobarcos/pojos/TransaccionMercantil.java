@@ -1,12 +1,15 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.time.LocalDateTime;
+import poobarcos.clases.Validar;
 
 public class TransaccionMercantil {
 
     private Integer clave;
     private LocalDateTime fechaYHora;
     private Barco barco;
+    private Puerto puerto;
+    private Atraco atraco;
     private Boolean tipoTransaccion;
     private Double cantidad;
 
@@ -20,6 +23,21 @@ public class TransaccionMercantil {
         }
         this.fechaYHora = fechaYHora;
         this.barco = barco;
+        this.tipoTransaccion = tipoTransaccion;
+        if (cantidad != null && Validar.numeroPositivo(cantidad)) {
+            this.cantidad = cantidad;
+        }
+    }
+
+    public TransaccionMercantil(Integer clave, LocalDateTime fechaYHora, Barco barco, Puerto puerto, Atraco atraco,
+            Boolean tipoTransaccion, Double cantidad) {
+        if (clave != null && Validar.numeroPositivo(clave) && Validar.numeroEntero(clave)) {
+            this.clave = clave;
+        }
+        this.fechaYHora = fechaYHora;
+        this.barco = barco;
+        this.puerto = puerto;
+        this.atraco = atraco;
         this.tipoTransaccion = tipoTransaccion;
         if (cantidad != null && Validar.numeroPositivo(cantidad)) {
             this.cantidad = cantidad;
@@ -52,6 +70,22 @@ public class TransaccionMercantil {
         this.barco = barco;
     }
 
+    public Puerto getPuerto() {
+        return puerto;
+    }
+
+    public void setPuerto(Puerto puerto) {
+        this.puerto = puerto;
+    }
+
+    public Atraco getAtraco() {
+        return atraco;
+    }
+
+    public void setAtraco(Atraco atraco) {
+        this.atraco = atraco;
+    }
+
     public Boolean getTipoTransaccion() {
         return tipoTransaccion;
     }
@@ -74,23 +108,7 @@ public class TransaccionMercantil {
         if (this.barco == null || this.cantidad == null || !Validar.numeroPositivo(this.cantidad)) {
             return false;
         }
-        if (this.barco instanceof BarcoPesquero) {
-            BarcoPesquero bp = (BarcoPesquero) this.barco;
-            return bp.getCapacidadCargaTon() != null && this.cantidad <= bp.getCapacidadCargaTon();
-        }
-        if (this.barco instanceof BarcoCarga) {
-            BarcoCarga bc = (BarcoCarga) this.barco;
-            return bc.getCapacidadContenedor() != null
-                    && Validar.numeroEntero(this.cantidad)
-                    && this.cantidad <= bc.getCapacidadContenedor();
-        }
-        if (this.barco instanceof BarcoPasajeros) {
-            BarcoPasajeros bpas = (BarcoPasajeros) this.barco;
-            return bpas.getCapacidadPasajeros() != null
-                    && Validar.numeroEntero(this.cantidad)
-                    && this.cantidad <= bpas.getCapacidadPasajeros();
-        }
-        return this.barco.getPesoTon() != null && this.cantidad <= this.barco.getPesoTon();
+        return this.barco.validarCapacidadTransaccion(this.cantidad);
     }
 
     @Override
@@ -99,6 +117,7 @@ public class TransaccionMercantil {
                 + "clave=" + clave
                 + ", fechaYHora=" + fechaYHora
                 + ", barco=" + (barco != null ? barco.getNombre() : null)
+                + ", puerto=" + (puerto != null ? puerto.getNombre() : null)
                 + ", tipoTransaccion=" + tipoTransaccion
                 + ", cantidad=" + cantidad
                 + '}';

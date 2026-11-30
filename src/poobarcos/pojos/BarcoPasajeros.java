@@ -1,6 +1,7 @@
-package poobarcos;
+package poobarcos.pojos;
 
 import java.util.Date;
+import poobarcos.clases.Validar;
 
 public class BarcoPasajeros extends Barco {
 
@@ -62,6 +63,15 @@ public class BarcoPasajeros extends Barco {
         if (Validar.validarTexto(claseViaje)) {
             this.claseViaje = claseViaje;
         }
+    }
+
+    @Override
+    public boolean validarCapacidadTransaccion(Double cantidad) {
+        return cantidad != null
+                && Validar.numeroPositivo(cantidad)
+                && Validar.numeroEntero(cantidad)
+                && this.capacidadPasajeros != null
+                && cantidad <= this.capacidadPasajeros;
     }
 
     @Override
